@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Untuk Nanab</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    body {
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(circle at center, #020617, #020617 40%, #000000 100%);
+      color: #e2e8f0;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    /* milkyway stars layer */
+    body::before {
+      content: "";
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background: url('https://www.transparenttextures.com/patterns/stardust.png');
+      opacity: 0.4;
+      z-index: 0;
+      animation: bgMove 60s linear infinite;
+    }
+
+    @keyframes bgMove {
+      from { transform: translateY(0); }
+      to { transform: translateY(-200px); }
+    }
+
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 700px;
+      width: 90%;
+      padding: 30px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+      animation: fadeIn 2s ease;
+      transition: 0.4s;
+    }
+
+    .container:hover {
+      box-shadow: 0 10px 40px rgba(167,139,250,0.3);
+      transform: translateY(-5px);
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      margin-bottom: 20px;
+      color: #f8fafc;
+      letter-spacing: 1px;
+    }
+
+    p {
+      font-size: 1.2rem;
+      line-height: 1.8;
+      color: #cbd5f5;
+      opacity: 0;
+      animation: fadeText 3s ease forwards;
+      animation-delay: 1s;
+    }
+
+    @keyframes fadeText {
+      to { opacity: 1; }
+    }
+
+    .highlight {
+      color: #a78bfa;
+      font-weight: bold;
+      text-shadow: 0 0 8px rgba(167,139,250,0.6);
+    }
+
+    button {
+      margin-top: 25px;
+      padding: 12px 25px;
+      border: none;
+      border-radius: 30px;
+      background: #a78bfa;
+      color: white;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #7c3aed;
+      transform: scale(1.05);
+      box-shadow: 0 0 15px rgba(167,139,250,0.6);
+    }
+
+    /* extra glow pulse */
+    .container::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 20px;
+      box-shadow: 0 0 40px rgba(167,139,250,0.15);
+      animation: pulseGlow 4s infinite ease-in-out;
+      z-index: -1;
+    }
+
+    @keyframes pulseGlow {
+      0%,100% { opacity: 0.3; }
+      50% { opacity: 0.8; }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* RESPONSIVE IMPROVED */
+    @media (max-width: 768px) {
+      .container {
+        padding: 20px;
+      }
+      h1 {
+        font-size: 2rem;
+      }
+      p {
+        font-size: 1rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      h1 {
+        font-size: 1.6rem;
+      }
+      p {
+        font-size: 0.9rem;
+        line-height: 1.6;
+      }
+      button {
+        padding: 10px 20px;
+        font-size: 0.9rem;
+      }
+    }
+
+  </style>
+</head>
+<body>
+
+  <canvas id="galaxy"></canvas>
+
+  <div class="container">
+    <h1>Untukmu, <span class="highlight">Nanab</span></h1>
+    <p id="text">
+      Dalam sunyi yang tak selalu terlihat,
+      ada namamu yang diam-diam menetap.
+      
+      Seperti langit yang tak pernah lelah memeluk senja,
+      aku pun tak pernah lelah menyimpan rasa.
+      
+      <span class="highlight">Aku sayang kamu, Nanab.</span>
+      
+      Bukan sekadar kata,
+      tapi sebuah doa yang selalu ingin kujaga selamanya.
+    </p>
+    <button onclick="showMessage()">Klik Aku</button>
+  </div>
+
+  <audio id="bgm" loop>
+    <source src="lagu.mp4" type="audio/mpeg">
+  </audio>
+
+  <script>
+    function showMessage() {
+      alert("Terima kasih sudah hadir di hidupku 🌙");
+      document.getElementById('bgm').play();
+    }
+
+    const canvas = document.getElementById('galaxy');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    let particles = [];
+    let stars = [];
+    let shootingStars = [];
+
+    for (let i = 0; i < 120; i++) {
+      stars.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        size: Math.random() * 2,
+        speed: Math.random() * 0.7 + 0.1
+      });
+    }
+
+    document.addEventListener('mousemove', (e) => {
+      for (let i = 0; i < 5; i++) {
+        particles.push({
+          x: e.clientX,
+          y: e.clientY,
+          size: Math.random() * 2,
+          speedX: (Math.random() - 0.5) * 2,
+          speedY: (Math.random() - 0.5) * 2,
+          life: 100
+        });
+      }
+    });
+
+    function createShootingStar() {
+      shootingStars.push({
+        x: Math.random() * canvas.width,
+        y: 0,
+        len: Math.random() * 80 + 10,
+        speed: Math.random() * 6 + 4,
+        opacity: 1
+      });
+    }
+
+    setInterval(createShootingStar, 1800);
+
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      stars.forEach(s => {
+        s.y += s.speed;
+        if (s.y > canvas.height) s.y = 0;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+        ctx.fillStyle = "white";
+        ctx.fill();
+      });
+
+      particles.forEach((p, index) => {
+        p.x += p.speedX;
+        p.y += p.speedY;
+        p.life--;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(167,139,250,' + p.life / 100 + ')';
+        ctx.fill();
+
+        if (p.life <= 0) particles.splice(index, 1);
+      });
+
+      shootingStars.forEach((s, index) => {
+        ctx.beginPath();
+        ctx.moveTo(s.x, s.y);
+        ctx.lineTo(s.x + s.len, s.y + s.len);
+        ctx.strokeStyle = 'rgba(255,255,255,' + s.opacity + ')';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        s.x += s.speed;
+        s.y += s.speed;
+        s.opacity -= 0.01;
+
+        if (s.opacity <= 0) shootingStars.splice(index, 1);
+      });
+
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+
+    window.addEventListener('resize', () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    });
+  </script>
+
+</body>
+</html>
